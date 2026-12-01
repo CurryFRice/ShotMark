@@ -52,6 +52,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.isRecordingShortcut = false
             self.registerShortcut(self.settings.shortcut, announceError: true)
         }
+
+        // Initialize Vision's text-recognition model off the UI thread so the
+        // first OCR does not pay the model-compile cost (and does not fail
+        // during the macOS 27 Vision service's first-use initialization).
+        OCRService.prewarm()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

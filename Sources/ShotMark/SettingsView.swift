@@ -338,7 +338,7 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
 
                 if settings.ocrEngine == .ppocr {
-                    Text("PP-OCRv6 小模型约 20 MB，随应用内置，不需要联网下载。文字行位置仍由 Vision 提供；识别失败时会自动回退到 Vision。")
+                    Text("PP-OCRv6 小模型约 20 MB，随应用内置，不需要联网下载。文字行位置仍由 Vision 提供；若 macOS 27 的 Vision 服务暂时不可用，会自动切换 CPU/快速模式重试，识别失败时再回退到 Vision。")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

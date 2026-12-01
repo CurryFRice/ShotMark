@@ -1,92 +1,64 @@
 import AppKit
-import Vision
 
 enum PPOCRService {
-    private struct TextBox {
-        let text: String
-        let rect: CGRect // normalized, origin top-left
-    }
-
     static func recognize(image: CGImage, languages: [String]) async throws -> OCRRecognition {
-        try await withCheckedThrowingContinuation { continuation in
+        // Vision supplies the text-line boxes; PP-OCRv6 recognizes each crop.
+        // Vision itself is retried and CPU-normalized inside OCRService.
+        let visionBoxes = try await OCRService.visionTextBoxes(
+            image: image,
+            languages: languages
+        )
+
+        let result: ([VisionTextBox], [String]) = try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
-                do {
-                    let textRequest = VNRecognizeTextRequest()
-                    textRequest.recognitionLevel = .accurate
-                    textRequest.usesLanguageCorrection = true
-                    textRequest.recognitionLanguages = languages.isEmpty
-                        ? ["zh-Hans", "en-US"]
-                        : languages
+                var recognizedBoxes: [VisionTextBox] = []
 
-                    let barcodeRequest = VNDetectBarcodesRequest()
-                    let handler = VNImageRequestHandler(cgImage: image, options: [:])
-                    try handler.perform([textRequest, barcodeRequest])
-
-                    let observations = textRequest.results ?? []
-                    var boxes: [TextBox] = []
-
-                    for observation in observations {
-                        guard let candidate = observation.topCandidates(1).first else {
-                            continue
-                        }
-                        let normalizedRect = topLeftRect(observation.boundingBox)
-                        let visionText = candidate.string
-                        var selectedText = visionText
-
-                        if let pixelRect = pixelRect(for: normalizedRect, in: image),
-                           let crop = image.cropping(to: pixelRect),
-                           let rgba = rgbaBuffer(from: crop),
-                           let result = try? PPOCRRecognizer.shared.recognize(
-                               rgba: rgba.data,
-                               width: rgba.width,
-                               height: rgba.height
-                           ) {
-                            let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                            if !text.isEmpty,
-                               visionText.isEmpty || (result.confidence >= 0.20 && plausibleRecognition(text, visionText: visionText)) {
-                                selectedText = text
-                            }
-                        }
-
-                        let text = selectedText.trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !text.isEmpty else { continue }
-                        boxes.append(TextBox(text: text, rect: normalizedRect))
+                for box in visionBoxes {
+                    guard let pixelRect = pixelRect(for: box.rect, in: image),
+                          let crop = image.cropping(to: pixelRect),
+                          let rgba = rgbaBuffer(from: crop),
+                          let result = try? PPOCRRecognizer.shared.recognize(
+                              rgba: rgba.data,
+                              width: rgba.width,
+                              height: rgba.height
+                          )
+                    else {
+                        continue
                     }
 
-                    let lines = makeLines(from: boxes)
-                    let joinedText = lines.map(\.text).joined(separator: "\n")
+                    let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !text.isEmpty else { continue }
 
-                    var seenBarcodes = Set<String>()
-                    let barcodes = (barcodeRequest.results ?? []).compactMap { observation -> String? in
-                        guard let payload = observation.payloadStringValue,
-                              seenBarcodes.insert(payload).inserted
-                        else { return nil }
-                        return payload
-                    }
-
-                    if joinedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                       barcodes.isEmpty {
-                        continuation.resume(throwing: OCRError.noText)
+                    let selectedText: String
+                    if box.text.isEmpty
+                        || (result.confidence >= 0.20
+                            && plausibleRecognition(text, visionText: box.text)) {
+                        selectedText = text
                     } else {
-                        continuation.resume(returning: OCRRecognition(
-                            lines: lines,
-                            barcodes: barcodes
-                        ))
+                        selectedText = box.text
                     }
-                } catch {
-                    continuation.resume(throwing: OCRError.failed(error.localizedDescription))
+
+                    recognizedBoxes.append(
+                        VisionTextBox(text: selectedText, rect: box.rect)
+                    )
+                }
+
+                let barcodes = OCRService.visionBarcodes(image: image)
+                if recognizedBoxes.isEmpty && barcodes.isEmpty {
+                    continuation.resume(throwing: OCRError.noText)
+                } else {
+                    continuation.resume(returning: (recognizedBoxes, barcodes))
                 }
             }
         }
-    }
 
-    private static func topLeftRect(_ box: CGRect) -> CGRect {
-        CGRect(
-            x: box.minX,
-            y: 1 - box.maxY,
-            width: box.width,
-            height: box.height
-        )
+        let (boxes, barcodes) = result
+        let lines = OCRService.makeLines(from: boxes)
+        if lines.isEmpty && barcodes.isEmpty {
+            throw OCRError.noText
+        }
+
+        return OCRRecognition(lines: lines, barcodes: barcodes)
     }
 
     private static func pixelRect(for normalizedRect: CGRect, in image: CGImage) -> CGRect? {
@@ -153,79 +125,5 @@ enum PPOCRService {
         guard visionCount >= 2 else { return true }
         let ratio = Double(recognizedCount) / Double(visionCount)
         return ratio >= 0.8 && ratio <= 1.25
-    }
-
-    private static func makeLines(from boxes: [TextBox]) -> [OCRTextLine] {
-        guard !boxes.isEmpty else { return [] }
-
-        let sorted = boxes.sorted { lhs, rhs in
-            if abs(lhs.rect.midY - rhs.rect.midY) > 0.008 {
-                return lhs.rect.midY < rhs.rect.midY
-            }
-            return lhs.rect.minX < rhs.rect.minX
-        }
-
-        var rows: [[TextBox]] = []
-        for box in sorted {
-            if let last = rows.last, let reference = last.first,
-               abs(box.rect.midY - reference.rect.midY)
-                    < max(0.008, min(box.rect.height, reference.rect.height) * 0.55) {
-                rows[rows.count - 1].append(box)
-            } else {
-                rows.append([box])
-            }
-        }
-
-        return rows.compactMap { row -> OCRTextLine? in
-            let ordered = row.sorted { $0.rect.minX < $1.rect.minX }
-            let text = joinedTokens(ordered.map(\.text))
-                .trimmingCharacters(in: .whitespaces)
-            guard !text.isEmpty, let first = ordered.first else { return nil }
-
-            var bounds = first.rect
-            for box in ordered.dropFirst() {
-                bounds = bounds.union(box.rect)
-            }
-            return OCRTextLine(text: text, rect: bounds)
-        }
-    }
-
-    private static func joinedTokens(_ tokens: [String]) -> String {
-        var result = ""
-        for token in tokens {
-            let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { continue }
-            if result.isEmpty {
-                result = trimmed
-            } else if needsSpace(between: result, and: trimmed) {
-                result += " " + trimmed
-            } else {
-                result += trimmed
-            }
-        }
-        return result
-    }
-
-    private static func needsSpace(between left: String, and right: String) -> Bool {
-        guard let leftChar = left.last, let rightChar = right.first else { return false }
-        if isCJK(leftChar) || isCJK(rightChar) { return false }
-
-        let noSpaceBefore = CharacterSet(charactersIn: "，。！？；：、,.!?;:)]}》」』")
-        let noSpaceAfter = CharacterSet(charactersIn: "([{（《「『")
-        if let scalar = rightChar.unicodeScalars.first, noSpaceBefore.contains(scalar) {
-            return false
-        }
-        if let scalar = leftChar.unicodeScalars.first, noSpaceAfter.contains(scalar) {
-            return false
-        }
-        return true
-    }
-
-    private static func isCJK(_ character: Character) -> Bool {
-        guard let scalar = character.unicodeScalars.first?.value else { return false }
-        return (0x2E80...0x9FFF).contains(scalar)
-            || (0xF900...0xFAFF).contains(scalar)
-            || (0x3040...0x30FF).contains(scalar)
-            || (0xAC00...0xD7AF).contains(scalar)
     }
 }
