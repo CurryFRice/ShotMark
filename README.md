@@ -286,6 +286,8 @@ OCR 在本机执行，不联网。Hy-MT3 模型下载需要网络，下载完成
 
 项目使用 Swift Package Manager 组织源码，最终由脚本组装成 `.app`。
 
+Windows 版完整移植方案（功能范围、架构、PP-OCRv6、Hy-MT3、打包、测试与验收标准）见 [docs/WINDOWS_PORT_SPEC.md](docs/WINDOWS_PORT_SPEC.md)。这是一份交给 Windows 开发者的方案书；仓库目前不包含 Windows 可执行文件。
+
 ```text
 Sources/ShotMark/
   main.swift                 App 启动入口

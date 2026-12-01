@@ -342,6 +342,12 @@ limitation.
 
 The project uses Swift Package Manager and a script that assembles the `.app`.
 
+A complete Windows port specification (feature scope, architecture, PP-OCRv6,
+Hy-MT3, packaging, testing, and acceptance criteria) is available at
+[docs/WINDOWS_PORT_SPEC.md](docs/WINDOWS_PORT_SPEC.md). It is a development
+specification for a Windows port; the repository does not currently contain a
+Windows executable.
+
 Project layout:
 
 ```text
