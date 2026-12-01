@@ -33,6 +33,24 @@ Hy-MT3 model is about 1.35 GB and is downloaded only when requested.
 
 Project: [github.com/CurryFRice/ShotMark](https://github.com/CurryFRice/ShotMark)
 
+Prebuilt macOS 14+ / Apple Silicon packages are published on
+[GitHub Releases](https://github.com/CurryFRice/ShotMark/releases).
+
+- `ShotMark-0.9.1-macOS-arm64.dmg` — recommended; drag ShotMark into Applications.
+- `ShotMark-0.9.1-macOS-arm64.zip` — unzip and move `ShotMark.app` into Applications.
+- `ShotMark-0.9.1-macOS-arm64.pkg` — macOS installer.
+- `SHA256SUMS.txt` — checksums.
+
+The release app is ad-hoc signed and **not notarized by Apple**. On first launch
+macOS may warn that the developer cannot be verified. In Finder, right-click the
+app and choose Open, or use System Settings → Privacy & Security → Open Anyway.
+Screen Recording permission is required for screenshots; Accessibility is only
+needed for automatic scrolling.
+
+The package includes the PP-OCRv6 and llama.cpp runtimes but not the 1.35 GB
+Hy-MT3 model. When you select Hy-MT3 in Settings → OCR, the app offers to
+download it.
+
 ## Requirements
 
 - macOS 14 or newer. Apple system translation requires macOS 15 or newer.

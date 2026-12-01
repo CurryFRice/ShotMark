@@ -32,6 +32,17 @@ ShotMark 是一个 macOS 原生截图工具，交互参考微信截图：
 
 项目开源地址：[github.com/CurryFRice/ShotMark](https://github.com/CurryFRice/ShotMark)。
 
+预构建的 **macOS 14+ / Apple Silicon** 安装包发布在 [GitHub Releases](https://github.com/CurryFRice/ShotMark/releases)。
+
+- `ShotMark-0.9.1-macOS-arm64.dmg`：推荐，拖入 Applications 即可。
+- `ShotMark-0.9.1-macOS-arm64.zip`：解压后把 `ShotMark.app` 放入 Applications。
+- `ShotMark-0.9.1-macOS-arm64.pkg`：macOS 安装器。
+- `SHA256SUMS.txt`：下载完整性校验。
+
+当前发布包使用本地 ad-hoc 签名，**未经过 Apple 公证**。第一次打开时 macOS 可能提示“无法验证开发者”，请在 Finder 中右键 App → 打开，或到系统设置 → 隐私与安全性 → “仍要打开”。首次截图需要授予屏幕录制权限；自动滚动需要辅助功能权限。
+
+预构建包内置 PP-OCRv6 和 llama.cpp 运行组件，但不包含 1.35 GB 的 Hy-MT3 模型；在设置 → OCR 中选择 Hy-MT3 时按提示下载即可。
+
 ## 环境要求
 
 - macOS 14 或更高版本（系统翻译需要 macOS 15 或更高版本；Hy-MT3 本地翻译支持 macOS 14）
