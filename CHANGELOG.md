@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3
+
+- Use per-button tracking areas for immediate, reliable hover tooltips; remove the global mouse-move fallback that could hide a visible tooltip.
+
 ## 0.9.2
 
 - Make toolbar hover tooltips appear directly on mouse-over without requiring a click.

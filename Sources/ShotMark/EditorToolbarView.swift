@@ -128,16 +128,12 @@ final class EditorToolbarView: NSView {
     private var tipInfos: [ObjectIdentifier: ToolbarTipInfo] = [:]
     private var tooltipView: ToolbarTooltipView?
     private var hoverMonitor: Any?
-    private var hoverWorkItem: DispatchWorkItem?
     private var hideWorkItem: DispatchWorkItem?
-    private weak var pendingHoverButton: NSButton?
-    private var tooltipTrackingArea: NSTrackingArea?
     private var buttonHoverAreas: [ObjectIdentifier: NSButton] = [:]
     private var buttonHoverTrackingAreas: [NSTrackingArea] = []
 
     private let toolbarHeight: CGFloat = 44
     private let outerPadding: CGFloat = 8
-    private let hoverDelay: TimeInterval = 0.05
 
     init(session: ScreenshotSession) {
         self.session = session
@@ -165,25 +161,6 @@ final class EditorToolbarView: NSView {
             removeHoverMonitor()
             hideTooltip()
         }
-    }
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if let tooltipTrackingArea {
-            removeTrackingArea(tooltipTrackingArea)
-        }
-        let area = NSTrackingArea(
-            rect: .zero,
-            options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
-            owner: self,
-            userInfo: nil
-        )
-        addTrackingArea(area)
-        tooltipTrackingArea = area
-    }
-
-    override func mouseMoved(with event: NSEvent) {
-        updateHover(at: convert(event.locationInWindow, from: nil))
     }
 
     override func mouseExited(with event: NSEvent) {
@@ -526,14 +503,10 @@ final class EditorToolbarView: NSView {
     private func installHoverMonitor() {
         guard hoverMonitor == nil else { return }
         hoverMonitor = NSEvent.addLocalMonitorForEvents(
-            matching: [.mouseMoved, .leftMouseDown, .rightMouseDown, .otherMouseDown]
+            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
         ) { [weak self] event in
             guard let self, event.window === self.window else { return event }
-            if event.type == .mouseMoved {
-                self.updateHover(at: self.convert(event.locationInWindow, from: nil))
-            } else {
-                self.hideTooltip()
-            }
+            self.hideTooltip()
             return event
         }
     }
@@ -543,41 +516,6 @@ final class EditorToolbarView: NSView {
             NSEvent.removeMonitor(hoverMonitor)
             self.hoverMonitor = nil
         }
-    }
-
-    private func updateHover(at point: CGPoint) {
-        if bounds.contains(point), let button = button(at: point) {
-            scheduleHover(for: button)
-        } else {
-            hideTooltip()
-        }
-    }
-
-    private func button(at point: CGPoint) -> NSButton? {
-        var view = hitTest(point)
-        while let current = view {
-            if let button = current as? NSButton {
-                return button
-            }
-            view = current.superview
-        }
-        return nil
-    }
-
-    private func scheduleHover(for button: NSButton) {
-        guard tipInfos[ObjectIdentifier(button)] != nil else { return }
-        if pendingHoverButton === button { return }
-
-        hoverWorkItem?.cancel()
-        pendingHoverButton = button
-        let work = DispatchWorkItem { [weak self, weak button] in
-            guard let self, let button, self.tipInfos[ObjectIdentifier(button)] != nil else {
-                return
-            }
-            self.showTooltip(for: button, autoHideAfter: nil)
-        }
-        hoverWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + hoverDelay, execute: work)
     }
 
     func showTooltip(for button: NSButton, autoHideAfter: TimeInterval?) {
@@ -606,9 +544,6 @@ final class EditorToolbarView: NSView {
             host: host
         )
         view.isHidden = false
-        hoverWorkItem?.cancel()
-        hoverWorkItem = nil
-        pendingHoverButton = button
         hideWorkItem?.cancel()
         hideWorkItem = nil
 
@@ -652,9 +587,6 @@ final class EditorToolbarView: NSView {
     }
 
     private func hideTooltip() {
-        hoverWorkItem?.cancel()
-        hoverWorkItem = nil
-        pendingHoverButton = nil
         hideWorkItem?.cancel()
         hideWorkItem = nil
         tooltipView?.isHidden = true

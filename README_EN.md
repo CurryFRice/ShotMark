@@ -36,9 +36,9 @@ Project: [github.com/CurryFRice/ShotMark](https://github.com/CurryFRice/ShotMark
 Prebuilt macOS 14+ / Apple Silicon packages are published on
 [GitHub Releases](https://github.com/CurryFRice/ShotMark/releases).
 
-- `ShotMark-0.9.2-macOS-arm64.dmg` — recommended; drag ShotMark into Applications.
-- `ShotMark-0.9.2-macOS-arm64.zip` — unzip and move `ShotMark.app` into Applications.
-- `ShotMark-0.9.2-macOS-arm64.pkg` — macOS installer.
+- `ShotMark-0.9.3-macOS-arm64.dmg` — recommended; drag ShotMark into Applications.
+- `ShotMark-0.9.3-macOS-arm64.zip` — unzip and move `ShotMark.app` into Applications.
+- `ShotMark-0.9.3-macOS-arm64.pkg` — macOS installer.
 - `SHA256SUMS.txt` — checksums.
 
 The release app is ad-hoc signed and **not notarized by Apple**. On first launch
