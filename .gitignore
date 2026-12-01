@@ -1,0 +1,32 @@
+.DS_Store
+
+# Swift build output
+.build/
+.build-*
+build/
+DerivedData/
+.swiftpm/
+*.xcuserstate
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Local model weights and generated runtime binaries
+*.gguf
+*.download
+Resources/Helpers/
+Resources/OCR/Runtime/
+Resources/OCR/*.onnx
+Resources/OCR/ppocrv6_dict.txt
+
+# Local settings, logs and environment files
+.env
+.env.*
+*.log
+*.pid
+.vscode/
+.idea/
+
+# macOS / editor noise
+*.swp
+*.swo
+*~
