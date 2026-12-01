@@ -50,7 +50,7 @@ enum AnnotationTool: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .select: return "选择/移动标注"
-        case .eraser: return "橡皮擦（点击或拖动删除标注）"
+        case .eraser: return "橡皮擦"
         case .rectangle: return "矩形"
         case .ellipse: return "椭圆"
         case .arrow: return "箭头"

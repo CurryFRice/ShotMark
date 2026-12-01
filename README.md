@@ -1,13 +1,6 @@
 # ShotMark
 
-[简体中文](#shotmark) | **English summary below**
-
-ShotMark is a native macOS screenshot, annotation, OCR, and local-translation
-tool. It uses Apple Vision or an optional PP-OCRv6 model for OCR, and can use
-Apple system translation or an optional local Hy-MT3 model. The source is
-MIT-licensed; third-party runtime and model licenses are listed in
-`THIRD_PARTY_NOTICES.md`. No model weights, local settings, logs, or credentials
-are committed to this repository.
+**简体中文** | [English](README_EN.md)
 
 ShotMark 是一个 macOS 原生截图工具，交互参考微信截图：
 
@@ -16,6 +9,7 @@ ShotMark 是一个 macOS 原生截图工具，交互参考微信截图：
 - 调整选区大小和位置
 - 矩形、椭圆、箭头、画笔、荧光笔、文字、序号、标尺、马赛克笔刷、模糊笔刷、橡皮擦
 - 标注对象可选择、拖动、调整大小、修改颜色和线宽
+- 工具栏悬停或选中工具时显示小弹窗，说明工具用途和快捷键
 - 双击编辑文字标注，Delete 删除选中标注
 - 文字字号可调，支持文字底色；箭头可切换实心/线框样式
 - 马赛克和模糊使用自由笔刷，沿笔迹遮挡敏感信息
@@ -120,6 +114,8 @@ open build/ShotMark.app
 选中区域后工具栏会出现。选择工具栏中的绘图工具可以创建标注；选择“选择/移动标注”工具后，拖动选区内部会移动选区而不是绘图。
 
 编辑已有标注：
+
+工具栏按钮在鼠标悬停约 0.2 秒后会显示一个小弹窗，包含工具名称、用途和快捷键；点击绘图工具、颜色、线宽、字号或文字底色后也会短暂显示，方便确认当前操作。
 
 - 切换到工具栏最左侧的“选择/移动标注”工具。
 - 单击已有标注：选中并显示橙色边框/控制点。
@@ -288,7 +284,8 @@ Sources/ShotMark/
   CaptureModels.swift        屏幕、窗口、坐标数据
   OverlayWindow.swift        全屏覆盖窗口
   OverlayView.swift          选区、悬停、放大镜、标注交互
-  EditorToolbarView.swift    截图工具栏
+  EditorToolbarView.swift    截图工具栏和悬停提示
+  ToolbarTooltipView.swift   工具说明小弹窗
   ScreenshotSession.swift    一次截图会话和操作流程
   Annotation.swift           标注模型
   AnnotationRenderer.swift   标注预览/导出渲染、马赛克/模糊笔刷、文字底色

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+
+- Add fast hover tooltips to every screenshot toolbar control, including tool name, purpose, and shortcut.
+- Add a full English README (`README_EN.md`).
+
 ## 0.9.0
 
 - Add PP-OCRv6 small OCR engine with Apple Vision line detection, selectable in Settings → OCR.
