@@ -34,9 +34,9 @@ ShotMark 是一个 macOS 原生截图工具，交互参考微信截图：
 
 预构建的 **macOS 14+ / Apple Silicon** 安装包发布在 [GitHub Releases](https://github.com/CurryFRice/ShotMark/releases)。
 
-- `ShotMark-0.9.1-macOS-arm64.dmg`：推荐，拖入 Applications 即可。
-- `ShotMark-0.9.1-macOS-arm64.zip`：解压后把 `ShotMark.app` 放入 Applications。
-- `ShotMark-0.9.1-macOS-arm64.pkg`：macOS 安装器。
+- `ShotMark-0.9.2-macOS-arm64.dmg`：推荐，拖入 Applications 即可。
+- `ShotMark-0.9.2-macOS-arm64.zip`：解压后把 `ShotMark.app` 放入 Applications。
+- `ShotMark-0.9.2-macOS-arm64.pkg`：macOS 安装器。
 - `SHA256SUMS.txt`：下载完整性校验。
 
 当前发布包使用本地 ad-hoc 签名，**未经过 Apple 公证**。第一次打开时 macOS 可能提示“无法验证开发者”，请在 Finder 中右键 App → 打开，或到系统设置 → 隐私与安全性 → “仍要打开”。首次截图需要授予屏幕录制权限；自动滚动需要辅助功能权限。

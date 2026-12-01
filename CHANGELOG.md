@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.2
+
+- Make toolbar hover tooltips appear directly on mouse-over without requiring a click.
+- Add per-button hover tracking so every tool and action explains itself reliably.
+
 ## 0.9.1
 
 - Add fast hover tooltips to every screenshot toolbar control, including tool name, purpose, and shortcut.

@@ -132,10 +132,12 @@ final class EditorToolbarView: NSView {
     private var hideWorkItem: DispatchWorkItem?
     private weak var pendingHoverButton: NSButton?
     private var tooltipTrackingArea: NSTrackingArea?
+    private var buttonHoverAreas: [ObjectIdentifier: NSButton] = [:]
+    private var buttonHoverTrackingAreas: [NSTrackingArea] = []
 
     private let toolbarHeight: CGFloat = 44
     private let outerPadding: CGFloat = 8
-    private let hoverDelay: TimeInterval = 0.18
+    private let hoverDelay: TimeInterval = 0.05
 
     init(session: ScreenshotSession) {
         self.session = session
@@ -186,6 +188,30 @@ final class EditorToolbarView: NSView {
 
     override func mouseExited(with event: NSEvent) {
         hideTooltip()
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        guard let area = event.trackingArea,
+              let button = buttonHoverAreas[ObjectIdentifier(area)]
+        else { return }
+        // Hover is intentionally immediate: moving over a toolbar control should
+        // explain it without requiring a click.
+        showTooltip(for: button, autoHideAfter: nil)
+    }
+
+    private func installButtonHoverTracking() {
+        for button in subviews.compactMap({ $0 as? NSButton }) {
+            guard tipInfos[ObjectIdentifier(button)] != nil else { continue }
+            let area = NSTrackingArea(
+                rect: .zero,
+                options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+                owner: self,
+                userInfo: nil
+            )
+            button.addTrackingArea(area)
+            buttonHoverAreas[ObjectIdentifier(area)] = button
+            buttonHoverTrackingAreas.append(area)
+        }
     }
 
     override func viewWillMove(toSuperview newSuperview: NSView?) {
@@ -450,6 +476,7 @@ final class EditorToolbarView: NSView {
         preferredSize = NSSize(width: ceil(x), height: toolbarHeight)
         frame = CGRect(origin: .zero, size: preferredSize)
         refresh()
+        installButtonHoverTracking()
     }
 
 
